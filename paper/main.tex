@@ -43,13 +43,15 @@ $A_1,\dots,A_n$ with $A_1+\dots+A_n\preceq nI$ and every $m\le n$,
 \]
 The cases $m\le 3$ are known. Lai and Lim (2020) showed numerically, through a semidefinite program,
 that the lower bound fails for $m=n=5$. They left the case $m=4$ open.
-Zhong (2026) proved both bounds for $n\ge 2\lceil m/2\rceil^2$.
-We prove the following.
-(A) The conjecture holds for $m=4$ and every $n\ge 4$.
+Zhong (2026) proved both bounds for $n\ge 2\lceil m/2\rceil^2$, which left finitely many cases open
+for each $m$. We settle all of them for $m\le5$.
+(A) The conjecture holds for $m=4$ and every $n\ge 4$. We give exact certificates for $4\le n\le 20$;
+the new cases are $n=4,5,6$.
 (B) On the diagonal $m=n$ it holds if and only if $n\le 4$. We give an explicit $4\times 4$
 counterexample at $m=n=5$ with exactly rational entries, and a padding lemma that carries every
 diagonal counterexample from $n$ to $n+1$.
-(C) For $m=5$ it holds if and only if $n\ge 6$; at $n=5$ the upper bound still holds.
+(C) For $m=5$ it holds if and only if $n\ge 6$ (the new cases are $6\le n\le 17$); at $n=5$ the upper
+bound still holds.
 (D) The sharp lower constant at $m=n=5$ satisfies
 $144.64866\le \lambda^\ast(5,5)\le 144.64876$, against the conjectured value $120$.
 Together with the known cases this gives the complete phase diagram for $m\le 5$:
@@ -86,7 +88,8 @@ We write $\RR(m,n)$ for this statement, $\RR^-(m,n)$ for its lower half and $\RR
 
 By homogeneity, $\RR(m,n)$ is equivalent to the operator-norm inequality
 $\|W_{m,n}\|\le \|\frac1n\sum_iA_i\|^m$ of \cite{RR12} (see \cite{Zha18,LL20}).
-Both halves are sharp when they hold: $A_i=I$ gives equality in $\RR^+$.
+The upper half is sharp whenever it holds, since $A_i=I$ gives equality; the lower half is in general
+not sharp (Table~\ref{tab:sharp}).
 
 \paragraph{Known results.}
 Recht and R\'e proved $m=2$; Lai and Lim \cite{LL20} proved $m=2$ and $m=3$ for all $n$ (Zhang \cite{Zha18}
@@ -101,7 +104,7 @@ expected-norm variants. Zhong \cite{Zho26} proved $\RR(m,n)$ for $n\ge 2\lceil m
 and gave an explicit family on which $\RR^-(m,m)$ fails for $m\ge 7$.
 
 \paragraph{Open cases before this work.}
-For $m=4$: $n\in\{4,5,6,7\}$ (Zhong's Theorem 3.5 also gives $n=7$).
+For $m=4$: $n\in\{4,5,6\}$ (Zhong's Theorem 1.2 covers $n\ge8$ and his Theorem 3.5 covers $n=7$).
 For $m=5$: $6\le n\le 17$.
 On the diagonal: $n=5$ (numerical evidence only) and $n=6$.
 
@@ -128,7 +131,7 @@ $\sum_iA_i\preceq 5I$. Then
 \[
 144.64866 \le \lambda^\ast(5,5)\le \tfrac{3616219}{25000}=144.64876 .
 \]
-The lower bound is attained by explicit rational $6\times 6$ matrices of rank $3$.
+The lower bound is witnessed by explicit rational $6\times 6$ matrices of rank $3$.
 \end{theoremD}
 
 \begin{corollary}[phase diagram for $m\le5$]\label{cor:phase}
@@ -139,15 +142,18 @@ For $m\le 5$ and $m\le n$, $\RR(m,n)$ holds if and only if $(m,n)\ne(5,5)$.
 For $m\le3$ this is \cite{LL20}. For $m=4$ it is Theorem A and for $m=5$ it is Theorem C.
 \end{proof}
 
-Theorem A answers the question left open in \cite{LL20}, and it confirms their expectation.
+Together with \cite{Zho26}, Theorem A answers the question left open in \cite{LL20} and confirms
+their expectation; our certificates are independent of \cite{Zho26} for $n\le20$.
 Theorem B settles the diagonal case completely. This is the case $m=n$ (one full pass over the data) that
 motivated \cite{RR12,YSJ21}. Theorem D shows that the failure at $(5,5)$ is quantitatively
 robust: no constant below $144.6486$ can replace $5!=120$.
 
 \paragraph{Method.}
 A sum-of-squares identity in the free algebra proves an operator inequality in every dimension at once
-(Lemma~\ref{lem:sos}). The Positivstellensatz of \cite{HKM12} predicts that certificates of degree
-$\lfloor m/2\rfloor$ exist whenever the inequality is strict. We make them small and exactly checkable in
+(Lemma~\ref{lem:sos}). By the convex Positivstellensatz of \cite{HKM12}, applied as in \cite{LL20}
+(the polynomial has degree $m\le 2\lfloor m/2\rfloor+1$, and the free spectrahedron is bounded with
+nonempty interior), certificates with words of length $\lfloor m/2\rfloor$ exist whenever the inequality
+holds. We only use this as a guide: every claim below rests on explicit certificates. We make them small and exactly checkable in
 three steps.
 (i) Averaging over $S_n$ gives invariant certificates. Their unknowns are indexed by orbits of index
 patterns, and there are $80$ of them for $n=4$ and $81$ for every $n\ge5$. The coefficient identities
@@ -164,10 +170,12 @@ Lemma~\ref{lem:pad} applies.
 
 \section{Certificates}\label{sec:cert}
 
-Fix $m\le n$ and $d=\lfloor m/2\rfloor$. Let $\mathcal W_{\le d}$ be the set of words of length
+Fix $m\le n$ and $d=\lfloor m/2\rfloor$. The matrices $A_1,\dots,A_n$ correspond to the letters
+$0,\dots,n-1$ (so $A_{i+1}$ is substituted for $X_i$). Let $\mathcal W_{\le d}$ be the set of words of length
 at most $d$ in the letters $[n]=\{0,\dots,n-1\}$. Then $N=|\mathcal W_{\le d}|=1+n+\dots+n^d$.
 For a word $a=a_1\cdots a_k$ write $X_a=X_{a_1}\cdots X_{a_k}$ and $X_a^\ast=X_{a_k}\cdots X_{a_1}$.
-Put $X_S=n-\sum_{i}X_i$ (the slack).
+Put $X_S=n-\sum_{i}X_i$ (the slack). A pure square term $\sum Y[a,b]X_a^\ast X_b$ needs no separate
+slot, since $1=\tfrac1n(X_S+\sum_iX_i)$.
 
 \begin{lemma}\label{lem:sos}
 Let $\lambda\in\mathbb{Q}$ and $s\in\{\pm1\}$. Let $Y_0,\dots,Y_{n-1},Y_S\succeq 0$ be real symmetric
@@ -184,7 +192,7 @@ or bounded operators) with $\sum_iA_i\preceq nI$.
 
 \begin{proof}
 Substitute $X_i=A_i$. Then $X_S=nI-\sum_iA_i\succeq0$. For $X\succeq 0$ and $Y\succeq0$ let
-$V=\sum_a e_a\otimes X_a$, an operator from $H$ to $\mathbb{R}^N\otimes H$. Then
+$V=\sum_a e_a\otimes X_a$, an operator from $H$ to $\mathbb{C}^N\otimes H$ (or $\mathbb{R}^N\otimes H$). Then
 $\sum_{a,b}Y[a,b]X_a^\ast XX_b=V^\ast(Y\otimes X)V\succeq0$, because $Y\otimes X\succeq0$.
 \end{proof}
 
@@ -233,16 +241,17 @@ in the inner sums.
 \end{proposition}
 
 \begin{proof}
-As an $S_n$-module, $\mathbb{R}^N$ is the direct sum of the trivial module (the empty word) and two copies of
-the permutation module $M^{(n-1,1)}=\mathbb{R}^n$ (the letters $e_i$ and the squares $e_{ii}$). Its last summand is
-$M^{(n-2,1,1)}$ (the words $e_{ij}$ with $i\ne j$). By Young's rule,
+As an $S_n$-module, $\mathbb{R}^N\cong S^{(n)}\oplus 2M^{(n-1,1)}\oplus M^{(n-2,1,1)}$: the empty word,
+the letters $e_i$ and the squares $e_{ii}$ (two copies of $M^{(n-1,1)}=\mathbb{R}^n$), and the words $e_{ij}$
+with $i\ne j$. By Young's rule,
 $M^{(n-1,1)}=S^{(n)}\oplus S^{(n-1,1)}$ and
 $M^{(n-2,1,1)}=S^{(n)}\oplus 2S^{(n-1,1)}\oplus S^{(n-2,2)}\oplus S^{(n-2,1,1)}$.
 So the multiplicities are $4,4,1,1$, and the dimensions add up:
 $4+4(n-1)+\tfrac{n(n-3)}2+\tfrac{(n-1)(n-2)}2=1+n+n^2$.
-Each listed family is the image of one fixed vector of the irreducible module under a family of
-equivariant embeddings. The vectors of each family have visibly independent supports, so the embeddings are
-linearly independent. Their number equals the multiplicity, so their images fill the isotypic component.
+Each listed family is the image of one fixed vector $x_0$ of the irreducible module under a family of
+equivariant embeddings. The image vectors of each family are linearly independent (direct check; for
+instance $\phi_3(e_0-e_1)$ and $\phi_4(e_0-e_1)$ differ on $e_{02}$ and $e_{20}$). A relation
+$\sum_a c_a\phi_a=0$ would give $\sum_ac_a\phi_a(x_0)=0$, so the embeddings are linearly independent. Their number equals the multiplicity, so their images fill the isotypic component.
 Every irreducible representation of $S_n$ is absolutely irreducible over $\mathbb{Q}$. Hence for
 embeddings $\phi_a,\phi_b$ of the same irreducible $S^\mu$, the invariant form
 $(x,y)\mapsto \phi_a(x)^{T}Y\phi_b(y)$ equals $c_{ab}\langle x,y\rangle_\mu$. Distinct isotypic
@@ -276,7 +285,8 @@ onto the solution set of the orbit equations (plus the kernel equations on the u
 changes no entry by more than $4\cdot10^{-5}$. Finally we certify every block by an exact $LDL^{T}$
 factorization with positive pivots. For $n\le8$ we also expand the certificate over \emph{all} words of
 length at most $5$, and we factor the full Gram matrices ($N\le73$) exactly. This is an independent check
-of both reductions.
+of both reductions. For $n=4$, where Proposition~\ref{prop:blocks} does not apply, positivity is certified
+only through the full $21\times21$ Gram matrices (in Python and in Lean).
 
 \section{\texorpdfstring{The case $m=4$}{The case m=4}}
 
@@ -359,7 +369,7 @@ $-1.046545\ldots$, and the 50-digit smallest eigenvalue of $S_5/120$ is $-1.0465
 \end{proof}
 
 \begin{proof}[Proof of Theorem B]
-$\RR(2,2)$ and $\RR(3,3)$ are known \cite{RR12,LL20}, and $\RR(4,4)$ is Theorem A. For $n=5$,
+$\RR(1,1)$ is trivial, $\RR(2,2)$ and $\RR(3,3)$ are known \cite{RR12,LL20}, and $\RR(4,4)$ is Theorem A. For $n=5$,
 Proposition~\ref{prop:ce} violates $\RR^-(5,5)$. Lemma~\ref{lem:pad} then gives, for every $n\ge5$, the
 $4\times4$ matrices $A_1,\dots,A_5,I,\dots,I$. Their sum is $nI$, and $W_{n,n}$ for them equals
 $W_{5,5}$ for the original five.
@@ -376,9 +386,10 @@ Lemma~\ref{lem:pad} gives the cases $5$ and $6$ and reproves all larger cases wi
 Upper bound: the certificate \texttt{sos\_m5\_n05\_lo\_sharpconstant.json} is an exact identity
 \eqref{eq:cert} with $s=+1$ and $\lambda=3616219/25000$, with positive definite blocks.
 Lower bound: \texttt{counterexample\_5\_5\_dim6\_nearoptimal.json} gives a rational $6\times15$ matrix $U$
-with $UU^{T}=I$ and $A_k=5C_kC_k^{T}$, where the $C_k$ are $6\times3$. The exact Rayleigh quotient of
-$S_5/120$ at the stored vector is below $-1.20540$. The 50-digit smallest eigenvalue of $S_5/120$ is
-$-1.2054055409\ldots$, which gives $\lambda^\ast(5,5)\ge144.64866$.
+with $UU^{T}=I$ and $A_k=5C_kC_k^{T}$, where the $C_k$ are $6\times3$, together with a rational vector
+$v$ (denominator $10^{20}$). The exact Rayleigh quotient $v^{T}S_5v/(120\,v^{T}v)$ is an explicit
+rational number equal to $-1.20540554095\ldots$, which gives $\lambda^\ast(5,5)\ge144.648664$.
+It agrees with the 50-digit smallest eigenvalue of $S_5/120$ to more than $20$ digits.
 \end{proof}
 
 The numerical optimizer over $6\times6$ frames of rank $3$ reaches $-\lambda_{\min}(S_5)=144.648753\ldots$.
