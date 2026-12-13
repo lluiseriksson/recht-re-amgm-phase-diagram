@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+paper/*.aux
+paper/*.log
+paper/*.out
+lean/*.olean
+lean/axioms.txt
+lean/version.txt
+.pytest_cache/

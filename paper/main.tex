@@ -1,0 +1,465 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem*{theoremB}{Theorem B}
+\newtheorem*{theoremC}{Theorem C}
+\newtheorem*{theoremD}{Theorem D}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\RR}{\mathrm{RR}}
+\newcommand{\ff}[2]{(#1)_{#2}}
+\newcommand{\tr}{\operatorname{tr}}
+
+\title{The Recht-R\'e noncommutative arithmetic-geometric mean conjecture:\\
+the case $m=4$, the diagonal $m=n$, and the phase diagram for $m\le 5$}
+\author{Lluis Eriksson}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Recht and R\'e (2012) conjectured that for positive semidefinite matrices
+$A_1,\dots,A_n$ with $A_1+\dots+A_n\preceq nI$ and every $m\le n$,
+\[
+-\ff{n}{m}\, I\;\preceq\;\sum_{j_1,\dots,j_m \text{ distinct}} A_{j_1}A_{j_2}\cdots A_{j_m}\;\preceq\;\ff{n}{m}\, I,
+\qquad \ff{n}{m}=\frac{n!}{(n-m)!}.
+\]
+The cases $m\le 3$ are known. Lai and Lim (2020) showed numerically, through a semidefinite program,
+that the lower bound fails for $m=n=5$. They left the case $m=4$ open.
+Zhong (2026) proved both bounds for $n\ge 2\lceil m/2\rceil^2$.
+We prove the following.
+(A) The conjecture holds for $m=4$ and every $n\ge 4$.
+(B) On the diagonal $m=n$ it holds if and only if $n\le 4$. We give an explicit $4\times 4$
+counterexample at $m=n=5$ with exactly rational entries, and a padding lemma that carries every
+diagonal counterexample from $n$ to $n+1$.
+(C) For $m=5$ it holds if and only if $n\ge 6$; at $n=5$ the upper bound still holds.
+(D) The sharp lower constant at $m=n=5$ satisfies
+$144.64866\le \lambda^\ast(5,5)\le 144.64876$, against the conjectured value $120$.
+Together with the known cases this gives the complete phase diagram for $m\le 5$:
+the conjecture holds for every $m\le n$ with $m\le 5$ except $(m,n)=(5,5)$.
+The proofs rest on exact rational sum-of-squares certificates in the free algebra.
+We make them small with two reductions: $S_n$-orbits, which leave $81$ unknowns for every $n$,
+and an explicit isotypic block decomposition, which leaves Gram blocks of size at most $8$.
+All certificates are checked in exact rational arithmetic and audited at 50 digits.
+The $n=4$ certificates and the $(5,5)$ counterexample are also checked in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+Let $A_1,\dots,A_n$ be real symmetric (or complex Hermitian) positive semidefinite matrices of any size,
+or positive bounded operators on a Hilbert space. For $1\le m\le n$ write
+\[
+S_{m}(A_1,\dots,A_n)=\sum_{\substack{j_1,\dots,j_m\in[n]\\ \text{pairwise distinct}}} A_{j_1}A_{j_2}\cdots A_{j_m},
+\qquad W_{m,n}=\frac{S_m}{\ff{n}{m}} .
+\]
+$W_{m,n}$ is the average of the products along a random ordered draw of $m$ indices
+\emph{without} replacement, and $\bigl(\tfrac1n\sum_i A_i\bigr)^m$ is the corresponding average
+\emph{with} replacement. Recht and R\'e \cite{RR12} were motivated by the comparison of
+without-replacement (random reshuffling) and with-replacement sampling in stochastic gradient methods.
+They conjectured a noncommutative arithmetic-geometric mean inequality. Its Loewner form
+\cite{LL20,Zha18} reads as follows.
+
+\begin{conjecture}[Recht-R\'e, Loewner form]\label{conj:RR}
+Let $1\le m\le n$. If $A_1,\dots,A_n\succeq 0$ and $A_1+\dots+A_n\preceq nI$, then
+\[
+-\ff{n}{m}\,I\preceq S_m(A_1,\dots,A_n)\preceq \ff{n}{m}\,I .
+\]
+We write $\RR(m,n)$ for this statement, $\RR^-(m,n)$ for its lower half and $\RR^+(m,n)$ for its upper half.
+\end{conjecture}
+
+By homogeneity, $\RR(m,n)$ is equivalent to the operator-norm inequality
+$\|W_{m,n}\|\le \|\frac1n\sum_iA_i\|^m$ of \cite{RR12} (see \cite{Zha18,LL20}).
+Both halves are sharp when they hold: $A_i=I$ gives equality in $\RR^+$.
+
+\paragraph{Known results.}
+Recht and R\'e proved $m=2$; Lai and Lim \cite{LL20} proved $m=2$ and $m=3$ for all $n$ (Zhang \cite{Zha18}
+had $m=3$, $n=3k$). Israel, Krahmer and Ward \cite{IKW16} proved a related expected-norm version for $m\le 3$.
+Lai and Lim \cite{LL20} reformulated $\RR(m,n)$ as positivity of a noncommutative polynomial on a free
+spectrahedron. By the degree-bounded Positivstellensatz of Helton, Klep and McCullough \cite{HKM12},
+the sharp constants are then values of semidefinite programs. Their solver output showed
+$\lambda^\ast(5,5)\approx 144.6488>120$, so $\RR^-(5,5)$ is false. No matrices were exhibited.
+They checked $m=4$ numerically for $n=4,5$. They wrote that ``the $m=4$ case remains open'' and that
+they ``suspect that it is true for all $n\ge 4$.'' De Sa \cite{DeS20} gave counterexamples to
+expected-norm variants. Zhong \cite{Zho26} proved $\RR(m,n)$ for $n\ge 2\lceil m/2\rceil^2$
+and gave an explicit family on which $\RR^-(m,m)$ fails for $m\ge 7$.
+
+\paragraph{Open cases before this work.}
+For $m=4$: $n\in\{4,5,6,7\}$ (Zhong's Theorem 3.5 also gives $n=7$).
+For $m=5$: $6\le n\le 17$.
+On the diagonal: $n=5$ (numerical evidence only) and $n=6$.
+
+\paragraph{Results.}
+
+\begin{theoremA}
+$\RR(4,n)$ holds for every $n\ge 4$. That is, if $A_1,\dots,A_n\succeq0$ and $\sum_iA_i\preceq nI$, then
+$-\ff{n}{4}I\preceq \sum_{\text{distinct}}A_{j_1}A_{j_2}A_{j_3}A_{j_4}\preceq \ff{n}{4}I$.
+\end{theoremA}
+
+\begin{theoremB}
+On the diagonal, $\RR(n,n)$ holds if and only if $n\le 4$. For every $n\ge 5$ the lower bound fails:
+there are $4\times4$ real positive semidefinite matrices with $\sum_iA_i=nI$ and
+$\lambda_{\min}\bigl(\sum_{\sigma\in S_n}A_{\sigma(1)}\cdots A_{\sigma(n)}\bigr)<-1.0465\cdot n!$.
+\end{theoremB}
+
+\begin{theoremC}
+$\RR(5,n)$ holds if and only if $n\ge 6$. Moreover $\RR^+(5,5)$ holds.
+\end{theoremC}
+
+\begin{theoremD}
+Let $\lambda^\ast(5,5)=\sup\{-\lambda_{\min}(S_5)\}$ over all $A_1,\dots,A_5\succeq0$ (of any size) with
+$\sum_iA_i\preceq 5I$. Then
+\[
+144.64866 \le \lambda^\ast(5,5)\le \tfrac{3616219}{25000}=144.64876 .
+\]
+The lower bound is attained by explicit rational $6\times 6$ matrices of rank $3$.
+\end{theoremD}
+
+\begin{corollary}[phase diagram for $m\le5$]\label{cor:phase}
+For $m\le 5$ and $m\le n$, $\RR(m,n)$ holds if and only if $(m,n)\ne(5,5)$.
+\end{corollary}
+
+\begin{proof}
+For $m\le3$ this is \cite{LL20}. For $m=4$ it is Theorem A and for $m=5$ it is Theorem C.
+\end{proof}
+
+Theorem A answers the question left open in \cite{LL20}, and it confirms their expectation.
+Theorem B settles the diagonal case completely. This is the case $m=n$ (one full pass over the data) that
+motivated \cite{RR12,YSJ21}. Theorem D shows that the failure at $(5,5)$ is quantitatively
+robust: no constant below $144.6486$ can replace $5!=120$.
+
+\paragraph{Method.}
+A sum-of-squares identity in the free algebra proves an operator inequality in every dimension at once
+(Lemma~\ref{lem:sos}). The Positivstellensatz of \cite{HKM12} predicts that certificates of degree
+$\lfloor m/2\rfloor$ exist whenever the inequality is strict. We make them small and exactly checkable in
+three steps.
+(i) Averaging over $S_n$ gives invariant certificates. Their unknowns are indexed by orbits of index
+patterns, and there are $80$ of them for $n=4$ and $81$ for every $n\ge5$. The coefficient identities
+reduce to $50$ or $51$ equations, independent of $n$ (Section~\ref{sec:orbit}).
+(ii) An explicit isotypic decomposition of the word space splits the invariant Gram matrices into blocks
+of sizes $8,6,1,1$ and $4,4,1,1$ for every $n\ge5$ (Proposition~\ref{prop:blocks}). The upper bound is
+tight at $A_i=I$, so its Gram matrix has a kernel. We locate the kernel exactly and impose it before
+rounding (Lemma~\ref{lem:tight}).
+(iii) We round a numerical interior solution to rationals and project it exactly onto the affine
+constraints. Positive definiteness is then certified by an exact $LDL^{T}$ factorization.
+The diagonal counterexamples come from a different route. An exact rational orthogonal matrix
+(Cayley transform) yields a rational tight frame, hence exactly feasible matrices; then the padding
+Lemma~\ref{lem:pad} applies.
+
+\section{Certificates}\label{sec:cert}
+
+Fix $m\le n$ and $d=\lfloor m/2\rfloor$. Let $\mathcal W_{\le d}$ be the set of words of length
+at most $d$ in the letters $[n]=\{0,\dots,n-1\}$. Then $N=|\mathcal W_{\le d}|=1+n+\dots+n^d$.
+For a word $a=a_1\cdots a_k$ write $X_a=X_{a_1}\cdots X_{a_k}$ and $X_a^\ast=X_{a_k}\cdots X_{a_1}$.
+Put $X_S=n-\sum_{i}X_i$ (the slack).
+
+\begin{lemma}\label{lem:sos}
+Let $\lambda\in\mathbb{Q}$ and $s\in\{\pm1\}$. Let $Y_0,\dots,Y_{n-1},Y_S\succeq 0$ be real symmetric
+$N\times N$ matrices. Suppose that the following identity holds in the free algebra
+generated by $X_0,\dots,X_{n-1}$:
+\begin{equation}\label{eq:cert}
+\lambda + s\sum_{\text{distinct}}X_{j_1}\cdots X_{j_m}
+=\sum_{i<n}\ \sum_{a,b\in\mathcal W_{\le d}} Y_i[a,b]\,X_a^\ast X_iX_b
++\sum_{a,b\in\mathcal W_{\le d}}Y_S[a,b]\,X_a^\ast X_SX_b .
+\end{equation}
+Then $\lambda I+sS_m(A_1,\dots,A_n)\succeq0$ for all positive semidefinite $A_i$ (any size, real or complex,
+or bounded operators) with $\sum_iA_i\preceq nI$.
+\end{lemma}
+
+\begin{proof}
+Substitute $X_i=A_i$. Then $X_S=nI-\sum_iA_i\succeq0$. For $X\succeq 0$ and $Y\succeq0$ let
+$V=\sum_a e_a\otimes X_a$, an operator from $H$ to $\mathbb{R}^N\otimes H$. Then
+$\sum_{a,b}Y[a,b]X_a^\ast XX_b=V^\ast(Y\otimes X)V\succeq0$, because $Y\otimes X\succeq0$.
+\end{proof}
+
+\subsection{Orbit reduction}\label{sec:orbit}
+The group $S_n$ acts on letters. If $(Y_i,Y_S)$ satisfies \eqref{eq:cert}, so does its average over $S_n$,
+because the left side is invariant. So we may assume invariance:
+$Y_S[\pi a,\pi b]=Y_S[a,b]$ and $Y_{\pi(i)}[\pi a,\pi b]=Y_i[a,b]$.
+Then all $Y_i$ are conjugates of $Y_0$, and $Y_0$ is invariant under the stabilizer $S_{n-1}$ of the letter $0$.
+An entry $Y_0[a,b]$ depends only on the pattern of the sequence $(0,a,b)$ (its letters relabelled in order of
+first appearance) together with $(|a|,|b|)$, up to the symmetry $Y[a,b]=Y[b,a]$. The same holds for $Y_S$
+with the sequence $(a,b)$. For $m\in\{4,5\}$ ($d=2$) this leaves $80$ unknowns when $n=4$ and $81$ when
+$n\ge5$.
+
+The coefficient of a word $w$ on the right of \eqref{eq:cert} is
+\begin{equation}\label{eq:coef}
+\sum_{k:\ |w_{<k}|,|w_{>k}|\le d}\bigl(Y_{w_k}[\overline{w_{<k}},w_{>k}]-Y_S[\overline{w_{<k}},w_{>k}]\bigr)
++n\sum_{k:\ |w_{<k}|,|w_{\ge k}|\le d}Y_S[\overline{w_{<k}},w_{\ge k}],
+\end{equation}
+where $\overline{u}$ is the reversed word. For invariant data, \eqref{eq:coef} is constant on
+$S_n$-orbits of words and invariant under reversal. So \eqref{eq:cert} amounts to one linear equation per
+orbit representative. These are words of length at most $2d+1$ whose letters appear in order of first
+occurrence, taken up to reversal. There are $50$ of them when $n=4$ and $51$ when $n\ge 5$.
+The right-hand sides are $\lambda$ for the empty word, $s$ for words of $m$ distinct letters,
+and $0$ otherwise.
+
+\subsection{Isotypic blocks}
+
+\begin{proposition}\label{prop:blocks}
+Let $n\ge5$ and $d=2$. Write $e_w$ for the basis vectors of $\mathbb{R}^{N}$ indexed by words $w$, with
+$|w|\le2$. For an $S_n$-invariant $Y_S$, put $G=(u_a^{T}Y_Su_b)_{a,b}$ for each of the following families
+$\{u_a\}$:
+\begin{itemize}
+\item trivial: $e_\emptyset$, $\sum_ie_i$, $\sum_ie_{ii}$, $\sum_{i\ne j}e_{ij}$;
+\item standard: $\phi_a(e_0)-\phi_a(e_1)$ for the four maps $\phi_1(e_i)=e_i$, $\phi_2(e_i)=e_{ii}$,
+$\phi_3(e_i)=\sum_{j\ne i}e_{ij}$ and $\phi_4(e_i)=\sum_{j\ne i}e_{ji}$;
+\item $(n-2,2)$: $e_{01}+e_{10}+e_{23}+e_{32}-e_{02}-e_{20}-e_{13}-e_{31}$;
+\item $(n-2,1,1)$: $e_{01}-e_{10}+e_{12}-e_{21}+e_{20}-e_{02}$.
+\end{itemize}
+Then $Y_S\succeq0$ if and only if these four matrices (of sizes $4,4,1,1$) are positive semidefinite.
+The analogous statement holds for the $S_{n-1}$-invariant matrix $Y_0$, with the letters $1,\dots,n-1$ playing
+the role of $[n]$ and the letter $0$ fixed. The trivial block has the $8$ vectors $e_\emptyset$, $e_0$, $e_{00}$,
+$\sum_je_j$, $\sum_je_{0j}$, $\sum_je_{j0}$, $\sum_je_{jj}$, $\sum_{j\ne k}e_{jk}$. The standard block has the $6$
+images of $e_1-e_2$ under $e_j\mapsto e_j,e_{0j},e_{j0},e_{jj},\sum_ke_{jk},\sum_ke_{kj}$. The last two blocks
+use the same two vectors on the letters $1,2,3,4$. Sums over $j,k$ run over $\{1,\dots,n-1\}$, with $j\ne k$
+in the inner sums.
+\end{proposition}
+
+\begin{proof}
+As an $S_n$-module, $\mathbb{R}^N$ is the direct sum of the trivial module (the empty word) and two copies of
+the permutation module $M^{(n-1,1)}=\mathbb{R}^n$ (the letters $e_i$ and the squares $e_{ii}$). Its last summand is
+$M^{(n-2,1,1)}$ (the words $e_{ij}$ with $i\ne j$). By Young's rule,
+$M^{(n-1,1)}=S^{(n)}\oplus S^{(n-1,1)}$ and
+$M^{(n-2,1,1)}=S^{(n)}\oplus 2S^{(n-1,1)}\oplus S^{(n-2,2)}\oplus S^{(n-2,1,1)}$.
+So the multiplicities are $4,4,1,1$, and the dimensions add up:
+$4+4(n-1)+\tfrac{n(n-3)}2+\tfrac{(n-1)(n-2)}2=1+n+n^2$.
+Each listed family is the image of one fixed vector of the irreducible module under a family of
+equivariant embeddings. The vectors of each family have visibly independent supports, so the embeddings are
+linearly independent. Their number equals the multiplicity, so their images fill the isotypic component.
+Every irreducible representation of $S_n$ is absolutely irreducible over $\mathbb{Q}$. Hence for
+embeddings $\phi_a,\phi_b$ of the same irreducible $S^\mu$, the invariant form
+$(x,y)\mapsto \phi_a(x)^{T}Y\phi_b(y)$ equals $c_{ab}\langle x,y\rangle_\mu$. Distinct isotypic
+components are $Y$-orthogonal. Therefore, for $v=\sum_a\phi_a(x_a)$ in a component,
+$v^{T}Yv=\sum_{a,b}c_{ab}\langle x_a,x_b\rangle$. This is nonnegative for all $x_a$ if and only if
+$(c_{ab})\succeq0$, and $(c_{ab})$ is a positive multiple of $G$.
+For the vectors in the last two families we checked membership in $S^{(n-2,2)}$ (a polytabloid) and in
+$S^{(n-2,1,1)}$ (it is alternating and orthogonal to $e_i\wedge\sum_je_j$).
+The case of $Y_0$ is the same computation for $S_{n-1}$, with multiplicities $8,6,1,1$; it needs $n-1\ge4$.
+\end{proof}
+
+\begin{lemma}\label{lem:tight}
+Let $Y$ be real symmetric with $Y\mathbf 1=0$ and $Y+\mathbf 1\mathbf 1^{T}\succ0$. Then $Y\succeq0$.
+\end{lemma}
+
+\begin{proof}
+Write $x=x_\perp+t\mathbf 1$ with $x_\perp\perp\mathbf 1$. Then
+$x^{T}Yx=x_\perp^{T}Yx_\perp=x_\perp^{T}(Y+\mathbf 1\mathbf 1^{T})x_\perp\ge0$.
+\end{proof}
+
+On the upper side ($s=-1$, $\lambda=\ff nm$), evaluating \eqref{eq:cert} at the scalar point $X_i=1$ gives
+$0=\sum_i \mathbf 1^{T}Y_i\mathbf 1$. So every $Y_i$ annihilates the evaluation vector $\mathbf 1$.
+In all our cases this is the entire kernel. We impose $Y_0\mathbf 1=0$ as extra linear equations
+(in the trivial block, $G\mathbf 1=0$) and certify $G+\mathbf 1\mathbf 1^{T}\succ0$.
+
+\subsection{Exact rounding}
+For each case we solve the reduced semidefinite program with $\lambda=\ff nm$ fixed, maximizing the
+smallest eigenvalue of the blocks. The best margins lie between $0.004$ and $0.67$. We round to the grid
+$2^{-30}\mathbb{Z}$ (or $2^{-24}\mathbb{Z}$ for $n=4$). We then project exactly, in rational arithmetic,
+onto the solution set of the orbit equations (plus the kernel equations on the upper side); the projection
+changes no entry by more than $4\cdot10^{-5}$. Finally we certify every block by an exact $LDL^{T}$
+factorization with positive pivots. For $n\le8$ we also expand the certificate over \emph{all} words of
+length at most $5$, and we factor the full Gram matrices ($N\le73$) exactly. This is an independent check
+of both reductions.
+
+\section{\texorpdfstring{The case $m=4$}{The case m=4}}
+
+\begin{proof}[Proof of Theorem A]
+For $4\le n\le 20$ the repository contains exact certificates \eqref{eq:cert} with $\lambda=\ff n4$, for
+$s=+1$ and for $s=-1$. Lemma~\ref{lem:sos} turns them into $\RR^-(4,n)$ and $\RR^+(4,n)$. For $n\ge8$
+the statement is also Zhong's Theorem 1.2 \cite{Zho26} ($2\lceil 4/2\rceil^2=8$). The two ranges overlap.
+\end{proof}
+
+Table~\ref{tab:sharp} lists the numerical optimal values of the semidefinite programs. By \cite{HKM12}
+these are the sharp constants
+\[
+c^\pm(m,n)=\sup\Bigl\{\pm\lambda_{\max/\min}\Bigl(\pm\tfrac{S_m}{\ff nm}\Bigr)\Bigr\},
+\]
+up to solver accuracy. They reproduce the values of \cite{LL20} for $n\le5$.
+On the upper side the sharp value is exactly $1$ (equality at $A_i=I$).
+The lower constant $c^-(4,n)$ decreases from $0.9364$ at $n=4$ to $0.3081$ at $n=20$.
+The tightest of all our certificates is the lower side at $(4,4)$: the conjectured constant $1$ exceeds
+$c^-(4,4)$ by only $6.4\%$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rcccccccc}
+\toprule
+$n$ & 4 & 5 & 6 & 7 & 8 & 10 & 15 & 20\\
+\midrule
+$c^-(4,n)$ & 0.93644 & 0.66862 & 0.54880 & 0.48158 & 0.43878 & 0.38757 & 0.33174 & 0.30809\\
+$c^-(5,n)$ & & 1.20541 & 0.93498 & 0.79138 & 0.70311 & 0.60095 & 0.49403 & 0.45020\\
+$c^+(m,n)$ & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1\\
+\bottomrule
+\end{tabular}
+\caption{Numerical sharp ratios $c^\pm(m,n)$, the optimal values of the reduced semidefinite programs.
+$\RR^\pm(m,n)$ holds if and only if $c^\pm(m,n)\le1$. Every entry below $1$, and every upper-side entry, is
+backed by an exact certificate. The value $c^-(5,5)>1$ is backed by explicit matrices
+(Theorem D).}\label{tab:sharp}
+\end{table}
+
+\section{Counterexamples on the diagonal}
+
+\begin{lemma}[padding]\label{lem:pad}
+Let $A_1,\dots,A_n\succeq0$ with $\sum_iA_i\preceq nI$, and put $A_{n+1}=I$. Then
+$\sum_{i\le n+1}A_i\preceq(n+1)I$ and $W_{n+1,n+1}(A_1,\dots,A_{n+1})=W_{n,n}(A_1,\dots,A_n)$.
+Consequently, if $\RR^-(n,n)$ fails, then $\RR^-(n',n')$ fails for every $n'\ge n$.
+\end{lemma}
+
+\begin{proof}
+Every $\sigma\in S_{n+1}$ is obtained from a unique $\tau\in S_n$ by inserting $n+1$ in one of $n+1$ slots,
+and the inserted factor is $I$. So $S_{n+1}(A_1,\dots,A_{n+1})=(n+1)\,S_n(A_1,\dots,A_n)$, and
+$\ff{n+1}{n+1}=(n+1)\ff nn$.
+\end{proof}
+
+\begin{proposition}\label{prop:ce}
+There are a rational $4\times10$ matrix $U$ with $UU^{T}=I_4$ and a rational vector $v\in\mathbb{Q}^4$ with the
+following property. Let $C_k$ be the $4\times 2$ blocks of columns of $U$ and $A_k=5C_kC_k^{T}$
+($k=1,\dots,5$). Then $A_k\succeq0$, $\sum_kA_k=5I$, and
+\[
+\frac{v^{T}S_5(A_1,\dots,A_5)v}{120\,v^{T}v} < -1.0465 .
+\]
+\end{proposition}
+
+\begin{proof}
+The data are in \texttt{certs/counterexample\_5\_5\_dim4.json}. All entries are rationals with denominators
+below $2.3\cdot10^{14}$. The claims are identities and one strict inequality between explicit rationals.
+They are verified in exact arithmetic (Python \texttt{fractions}) and by kernel evaluation in Lean~4.
+The construction: maximize $-\lambda_{\min}(S_5)$ over frames, take an exact rational orthogonal
+$10\times10$ matrix $O=(I-K)(I+K)^{-1}$ (Cayley transform) with $K$ the rounded skew matrix of a numerical
+optimizer, and let $U$ be the first four rows of $O$. Then $UU^{T}=I$ holds exactly by construction.
+To four decimals,
+{\footnotesize\setlength{\arraycolsep}{2.5pt}
+\[
+U\approx\begin{pmatrix}
+-0.0317&-0.1319&-0.5661&-0.3128&-0.1224&-0.2030&-0.1018&-0.0488&-0.6213&-0.3292\\
+-0.1386&-0.3138&\phantom{-}0.0677&\phantom{-}0.4554&-0.3377&-0.5316&-0.3615&-0.1717&\phantom{-}0.2274&-0.2485\\
+-0.4720&-0.3727&\phantom{-}0.3660&-0.3322&-0.4206&\phantom{-}0.0064&\phantom{-}0.0974&\phantom{-}0.0718&-0.2136&\phantom{-}0.3959\\
+-0.3218&\phantom{-}0.5253&\phantom{-}0.1241&\phantom{-}0.1556&-0.2578&\phantom{-}0.4343&-0.4692&-0.2062&-0.2207&-0.1205
+\end{pmatrix}
+\]}
+and $v\approx(-0.1830,-0.5660,0.0790,-0.8000)$. The exact Rayleigh quotient is
+$-1.046545\ldots$, and the 50-digit smallest eigenvalue of $S_5/120$ is $-1.04654573\ldots$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem B]
+$\RR(2,2)$ and $\RR(3,3)$ are known \cite{RR12,LL20}, and $\RR(4,4)$ is Theorem A. For $n=5$,
+Proposition~\ref{prop:ce} violates $\RR^-(5,5)$. Lemma~\ref{lem:pad} then gives, for every $n\ge5$, the
+$4\times4$ matrices $A_1,\dots,A_5,I,\dots,I$. Their sum is $nI$, and $W_{n,n}$ for them equals
+$W_{5,5}$ for the original five.
+\end{proof}
+
+\begin{remark}
+The diagonal failure for $n\ge7$ was also obtained by Zhong \cite{Zho26}, with a different explicit family.
+Its violation grows with $n$, and the smallest eigenvalue of $W_{n,n}$ tends to $-e$. That family does not
+reach $n=5,6$: its eigenvalue $-(\tfrac{n}{n-1}\cos\tfrac{\pi}{n-1})^{n-1}$ lies in $[-1,0)$ there.
+Lemma~\ref{lem:pad} gives the cases $5$ and $6$ and reproves all larger cases with matrices of fixed size $4$.
+\end{remark}
+
+\begin{proof}[Proof of Theorem D]
+Upper bound: the certificate \texttt{sos\_m5\_n05\_lo\_sharpconstant.json} is an exact identity
+\eqref{eq:cert} with $s=+1$ and $\lambda=3616219/25000$, with positive definite blocks.
+Lower bound: \texttt{counterexample\_5\_5\_dim6\_nearoptimal.json} gives a rational $6\times15$ matrix $U$
+with $UU^{T}=I$ and $A_k=5C_kC_k^{T}$, where the $C_k$ are $6\times3$. The exact Rayleigh quotient of
+$S_5/120$ at the stored vector is below $-1.20540$. The 50-digit smallest eigenvalue of $S_5/120$ is
+$-1.2054055409\ldots$, which gives $\lambda^\ast(5,5)\ge144.64866$.
+\end{proof}
+
+The numerical optimizer over $6\times6$ frames of rank $3$ reaches $-\lambda_{\min}(S_5)=144.648753\ldots$.
+This agrees with the semidefinite value $144.64874$ to the solver's accuracy. So the extremal configuration
+appears to live in dimension $6$. We could not identify $\lambda^\ast(5,5)$ as an algebraic number of low degree.
+
+\section{\texorpdfstring{The case $m=5$}{The case m=5}}
+
+\begin{proof}[Proof of Theorem C]
+$\RR^-(5,5)$ fails by Proposition~\ref{prop:ce}. $\RR^+(5,5)$ holds by an exact upper-side certificate
+(tight, with kernel $\mathbf 1$). For $6\le n\le20$ the repository contains exact certificates for both
+signs with $\lambda=\ff n5$. For $n\ge18$ the statement is Zhong's Theorem 1.2
+($2\lceil5/2\rceil^2=18$).
+\end{proof}
+
+\section{Discussion and open problems}
+
+\paragraph{The phase diagram beyond $m=5$.}
+Lemma~\ref{lem:pad} and Proposition~\ref{prop:ce} show that $\RR^-(m,m)$ fails for all $m\ge5$.
+Zhong's family also violates $\RR^-(m,n)$ off the diagonal. It requires
+$\bigl(\tfrac{n}{n-1}\cos\tfrac{\pi}{m-1}\bigr)^{m-1}>1$; for instance it covers $(8,9)$ and $(8,10)$,
+and roughly $n<2m^2/\pi^2$ for large $m$. Zhong's theorem gives $\RR(m,n)$ for $n\ge 2\lceil m/2\rceil^2$.
+Local optimization in dimension $10$ found no violation at $(6,7)$ (best ratio $-0.885$).
+The next open row is $m=6$, $7\le n\le17$. Its certificates have degree $3$, with words of length up to $3$,
+and need a larger but still $n$-independent orbit reduction.
+
+\paragraph{Uniform certificates.}
+For $n\ge5$ the reduced problem has the same unknowns and equations for every $n$, and only the coefficients
+depend (polynomially) on $n$. One can therefore ask for certificates whose entries are rational functions
+of $n$. This would remove the dependence on \cite{Zho26}. Table~\ref{tab:sharp} suggests that
+$c^-(4,n)$ and $c^-(5,n)$ decrease to limits well below $1$.
+
+\paragraph{The upper half.}
+Lai and Lim conjectured that $\RR^+(m,n)$ holds for all $m\le n$. Our certificates confirm it for $m\le5$,
+including $(5,5)$, where the lower half fails. No counterexample to the upper half is known.
+
+\section{Verification}
+
+The repository \url{https://github.com/lluiseriksson/recht-re-amgm-phase-diagram} (MIT licence) contains
+the certificates, the generators and five verification layers. They run in continuous integration.
+\begin{enumerate}
+\item Exact layer. \texttt{verify/verify\_zero\_float.py} reconstructs the orbit equations and the isotypic
+blocks independently of the generators. It checks all $66$ certificates, the coverage of the required
+$(m,n)$ cases, both counterexamples and the padding identity in rational arithmetic. An AST audit confirms
+that the verifier has no float literals, no true division and no powers.
+\item A 50-digit \texttt{mpmath} audit of all Gram blocks and of the counterexample eigenvalues.
+\item \texttt{pytest -W error}, including negative controls: tampered $\lambda$, tampered entries, a wrong
+$n$, a broken frame, indefinite matrices, and a randomized test that block positivity coincides with full
+positivity.
+\item Lean~4 (v4.36.0, core only, warnings as errors). The checks are closed by kernel evaluation, with
+axioms contained in $\{\texttt{propext}\}$. They cover the frame identity $UU^{T}=I$, the sum
+$\sum_kA_k=5I$, the strict inequality of Proposition~\ref{prop:ce}, the padding identity to $n=6$,
+and both $(4,4)$ certificates: the identity \eqref{eq:cert} on all $1365$ words, symmetry, the kernel
+condition, and positive definiteness by Bareiss pivots.
+\item This paper, compiled with \texttt{pdflatex} without warnings.
+\end{enumerate}
+
+\paragraph{Scope and dependencies.}
+Theorems B and D and the case $(5,5)$ of Theorem C are self-contained. Theorem A for $n\ge21$ and Theorem C
+for $n\ge21$ rely on Zhong's Theorem 1.2 \cite{Zho26}. Our certificates cover $n\le20$, which overlaps
+Zhong's range. The Lean layer verifies finite arithmetic. The passage from \eqref{eq:cert} to the operator
+inequality (Lemma~\ref{lem:sos}) and the block reduction (Proposition~\ref{prop:blocks}) are proved on paper
+and tested numerically. The sharp values in Table~\ref{tab:sharp} other than the bounds of Theorem D are
+numerical.
+
+\begin{thebibliography}{99}
+\bibitem{DeS20} C.~De~Sa, Random reshuffling is not always better, \emph{Advances in Neural Information
+Processing Systems} 33 (2020).
+\bibitem{HKM12} J.~W.~Helton, I.~Klep, S.~McCullough, The convex Positivstellensatz in a free algebra,
+\emph{Adv. Math.} 231 (2012), 516-556.
+\bibitem{IKW16} A.~Israel, F.~Krahmer, R.~Ward, An arithmetic-geometric mean inequality for products of three
+matrices, \emph{Linear Algebra Appl.} 488 (2016), 1-12.
+\bibitem{LL20} Z.~Lai, L.-H.~Lim, Recht-R\'e noncommutative arithmetic-geometric mean conjecture is false,
+\emph{Proc. ICML}, PMLR 119 (2020); arXiv:2006.01510.
+\bibitem{RR12} B.~Recht, C.~R\'e, Beneath the valley of the noncommutative arithmetic-geometric mean
+inequality: conjectures, case-studies, and consequences, \emph{Proc. COLT} (2012); arXiv:1202.4184.
+\bibitem{YSJ21} C.~Yun, S.~Sra, A.~Jadbabaie, Open problem: can single-shuffle SGD be better than
+reshuffling SGD and GD?, \emph{Proc. COLT} (2021).
+\bibitem{Zha18} T.~Zhang, A note on the matrix arithmetic-geometric mean inequality,
+\emph{Electron. J. Linear Algebra} 34 (2018), 283-287.
+\bibitem{Zho26} Zhong, When the noncommutative AM-GM inequality holds, arXiv:2610.04874 (2026).
+\end{thebibliography}
+
+\end{document}
